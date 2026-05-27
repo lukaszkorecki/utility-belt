@@ -1,3 +1,58 @@
 [tools]
-java = "temurin-21"
+java = ["temurin-25", "temurin-24", "temurin-21"]
 leiningen = "latest"
+
+[tasks.test]
+description = "Run tests against the default JVM (Temurin 25)"
+run = [
+  "rm -f /tmp/ut-test-file",
+  "lein test",
+  "stat /tmp/ut-test-file",
+]
+
+[tasks."test:21"]
+description = "Run tests against Temurin 21"
+tools = { java = "temurin-21" }
+run = [
+  "rm -f /tmp/ut-test-file",
+  "lein test",
+  "stat /tmp/ut-test-file",
+]
+
+[tasks."test:24"]
+description = "Run tests against Temurin 24"
+tools = { java = "temurin-24" }
+run = [
+  "rm -f /tmp/ut-test-file",
+  "lein test",
+  "stat /tmp/ut-test-file",
+]
+
+[tasks."test:25"]
+description = "Run tests against Temurin 25"
+tools = { java = "temurin-25" }
+run = [
+  "rm -f /tmp/ut-test-file",
+  "lein test",
+  "stat /tmp/ut-test-file",
+]
+
+[tasks."test:all"]
+description = "Run tests against every supported JVM, sequentially"
+run = [
+  "mise run test:21",
+  "mise run test:24",
+  "mise run test:25",
+]
+
+[tasks.lint]
+description = "Run clojure-lsp diagnostics"
+run = "clojure-lsp diagnostics"
+
+[tasks.format]
+description = "Format the codebase with clojure-lsp"
+run = "clojure-lsp format"
+
+[tasks.publish]
+description = "Publish to Clojars"
+run = "lein deploy clojars"

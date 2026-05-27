@@ -6,13 +6,13 @@
                                    :username :env/clojars_username
                                    :password :env/clojars_password}}
 
-  :dependencies [[org.clojure/clojure "1.12.4"]
+  :dependencies [[org.clojure/clojure "1.12.5"]
                  [com.stuartsierra/component "1.2.0"]
                  [org.clojure/tools.logging "1.3.1"]
-                 [cheshire "6.1.0"]]
+                 [cheshire "6.2.0"]]
 
   :global-vars {*warn-on-reflection* true}
   :profiles {:dev
              {:dependencies [[ch.qos.logback/logback-classic "1.5.32"]
-                             [ring/ring-jetty-adapter "1.15.3"]
+                             [ring/ring-jetty-adapter "1.15.4"]
                              [org.clojure/tools.namespace "1.5.1"]]}})

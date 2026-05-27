@@ -22,11 +22,12 @@ Thank you to [Peerspace](https://peerspace.com) for their continued support in m
 ### General utilities
 
 - `utility-belt.base64` - Encoding and decoding to and from base64
+- `utility-belt.hashing` - Commonly used hashing algos (sha256, md5) for stirngs and byte arrays
 - `utility-belt.compile` - Utilities for conditional code evaluation/loading
 - `utility-belt.type` - A collection of type-checking predicates.
 - `utility-belt.resources` - readers for `.txt`, `.json`, and `.edn` resources:
 - `utility-belt.concurrent` - A set of helpers for working with Java's concurrency constructs
-- `utility-belt.lifecycle` - Tools for managing application lifecycle
+- `utility-belt.lifecycle` - Tools for managing application lifecycle (reacting to Unix signals, shutdown hooks etc)
 
 ### Application utilities
 
@@ -65,7 +66,7 @@ Typical usage:
 - `utility-belt.component` - utilities for making it easier to create components, and systems
 - `utility-belt.component.jetty` - Provides a component for running a Jetty server with a Ring handler. Requires `ring/ring-jetty-adapter` dependency.
 - `utility-belt.component.nrepl` - A component for running an nREPL server.
-- `utility-belt.component.scheduler` - A component for scheduling tasks to run at a fixed rate.
+- `utility-belt.component.scheduler` - A component for scheduling tasks to run at a fixed rate. **DEPRECATED** - migrate to https://github.com/lukaszkorecki/on-and-on
 - `utility-belt.component.system` - Functions for managing the lifecycle of a component-based system.
 
 #### `ut.c.component`

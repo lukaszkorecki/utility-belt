@@ -1,11 +1,11 @@
-(ns utility-belt.component.scheduler
+(ns ^:deprecated utility-belt.component.scheduler
   "Simple wrapper around `ScheduledThreadPoolExecutor` nothing fancy"
   (:require
    [clojure.tools.logging :as log]
-   [utility-belt.concurrent :as concurrent]
-   [utility-belt.component :as component.util]))
+   [utility-belt.component :as component.util]
+   [utility-belt.concurrent :as concurrent]))
 
-(defn create-pool
+(defn ^:deprecated create-pool
   "Creates a scheduler pool for scheduled tasks to register with"
   [{:keys [name] :as opts}]
   {:pre [(not-empty name)]}
@@ -26,7 +26,7 @@
                 (assoc this :executor nil))
               this))}))
 
-(defn create-task
+(defn ^:deprecated create-task
   "Creates a scheduled task component, NOTE: it requires a :scheduler dependency to be present"
   [{:keys [name period-ms delay-ms handler mode]
     :or {delay-ms 0

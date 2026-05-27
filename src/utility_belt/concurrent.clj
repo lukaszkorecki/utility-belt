@@ -105,20 +105,21 @@
 
 ;; Scheduler
 
-(defn make-scheduler-pool
-  "Create a new scheduler pool for running recurring tasks."
+(defn ^:deprecated make-scheduler-pool
+  "Create a new scheduler pool for running recurring tasks.
+  DEPRECATED: use lukaszkorecki/on-and-on instead"
   [{:keys [name thread-count] :or {thread-count 2}}]
   (ScheduledThreadPoolExecutor. ^long thread-count
                                 ^ThreadFactory (thread-factory {:name name :daemon? true})
                                 ;; TODO: add logging variant of this:
                                 (ThreadPoolExecutor$AbortPolicy.)))
 
-(defn scheduler-pool?
+(defn ^:deprecated scheduler-pool?
   "Check if a given thing is a scheduler pool."
   [thing]
   (instance? ScheduledThreadPoolExecutor thing))
 
-(defn shutdown-scheduler-pool
+(defn ^:deprecated shutdown-scheduler-pool
   "Shutdown a scheduler pool, waiting for tasks to complete."
   [^ScheduledThreadPoolExecutor pool]
   (try
@@ -130,9 +131,10 @@
 
 (def ^:private modes #{::fixed-rate ::fixed-delay})
 
-(defn schedule-task
+(defn ^:deprecated schedule-task
   "Schedule a recurring task running (very roughly) every `period-ms` milliseconds.
-  and executing the `handler` function."
+  and executing the `handler` function.
+  DEPRECATED: use lukaszkorecki/on-and-on instead"
   [^ScheduledThreadPoolExecutor pool {:keys [handler period-ms delay-ms mode]
                                       :or {delay-ms 0
                                            mode ::fixed-rate}}]

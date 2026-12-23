@@ -2,6 +2,7 @@
   (:require
    [clojure.test :refer [deftest is testing]]
    [utility-belt.base64 :as base64]
+   [utility-belt.codec :as codec]
    [utility-belt.hashing :as hashing]))
 
 (def default-charset "UTF-8")
@@ -21,30 +22,18 @@
     (is (#'base64/opts->encoder* false false))
     (is (#'base64/opts->encoder* nil nil))))
 
-(defn same-bytes?
-  "= doesn't work with bytes but (= seq seq) compares 1-1"
-  [^bytes a ^bytes b]
-  (= (seq a) (seq b)))
-
-(deftest same-bytes-test
-  (testing "not same"
-    (is (not (same-bytes? (String/.getBytes "abcdef1234" "UTF-8")
-                          (String/.getBytes "badef1234" "UTF-8")))))
-  (testing "same"
-    (is (same-bytes? (String/.getBytes "abcdef1234" "UTF-8") (String/.getBytes "abcdef1234" "UTF-8")))))
-
 (deftest encode-decode-test
   (testing "decodes bytes"
-    (is (same-bytes? test-str-bytes (base64/decode test-str-64-bytes))))
+    (is (codec/same-bytes? test-str-bytes (base64/decode test-str-64-bytes))))
   (testing "decodes strings"
-    (is (same-bytes? test-str-bytes (base64/decode test-str-64))))
+    (is (codec/same-bytes? test-str-bytes (base64/decode test-str-64))))
   (testing "decodes bytes/strings to string"
     (is (= test-str (base64/decode->str test-str-64-bytes)))
     (is (= test-str (base64/decode->str test-str-64))))
   (testing "encodes bytes"
-    (is (same-bytes? test-str-64-bytes (base64/encode test-str-bytes))))
+    (is (codec/same-bytes? test-str-64-bytes (base64/encode test-str-bytes))))
   (testing "encodes strings"
-    (is (same-bytes? test-str-64-bytes (base64/encode test-str))))
+    (is (codec/same-bytes? test-str-64-bytes (base64/encode test-str))))
   (testing "encodes bytes/strings to string"
     (is (= test-str-64 (base64/encode->str test-str)))
     (is (= test-str-64 (base64/encode->str test-str-bytes)))))
@@ -76,5 +65,18 @@
                (base64/decode->str {:url-safe? true})))))
 
   (testing "all the opts"
-    (is (same-bytes? (hashing/sha256 "have some 🧀")
-                     (base64/decode "bvRAHOoEG8Zk25KX24xeqpaWKJ5zoDLg7zP-UX65aqg" {:url-safe? true})))))
+    (is (codec/same-bytes? (hashing/sha256 "have some 🧀")
+                           (base64/decode "bvRAHOoEG8Zk25KX24xeqpaWKJ5zoDLg7zP-UX65aqg" {:url-safe? true})))))
+
+(deftest safe-decoding-test
+  (testing "safe variants of decode functions that do not throw"
+    (is (nil? (base64/safe-decode "    ")))
+    (is (nil? (base64/safe-decode->str "    "))))
+
+  (testing "accepts same options as throwing variant"
+    (is (= "apple 🍍" (-> (base64/encode "apple 🍍" {:url-safe? true})
+                          (base64/safe-decode->str {:url-safe? true}))))
+
+    (testing "but it might lead to confusing issues so whatch out"
+      (is (nil? (-> (base64/encode "apple 🍍" {:url-safe? true})
+                    (base64/safe-decode->str {:url-safe? false})))))))

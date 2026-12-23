@@ -5,6 +5,7 @@
    [java.nio.charset Charset]
    [java.util Base64 Base64$Decoder Base64$Encoder]))
 
+(set! *warn-on-reflection* true)
 
 ;; DECODING
 

@@ -70,7 +70,8 @@
 
 (deftest safe-decoding-test
   (testing "safe variants of decode functions that do not throw"
-    (is (nil? (base64/safe-decode "    "))))
+    (is (nil? (base64/safe-decode "    ")))
+    (is (nil? (base64/safe-decode->str "    "))))
 
   (testing "accepts same options as throwing variant"
     (is (= "apple 🍍" (-> (base64/encode "apple 🍍" {:url-safe? true})

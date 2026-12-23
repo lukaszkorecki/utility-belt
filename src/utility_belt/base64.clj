@@ -1,30 +1,10 @@
 (ns utility-belt.base64
   "Encoding and decoding to and from base64"
+  (:require [utility-belt.codec :as codec])
   (:import
-   [java.nio.charset Charset StandardCharsets]
+   [java.nio.charset Charset]
    [java.util Base64 Base64$Decoder Base64$Encoder]))
 
-(set! *warn-on-reflection* true)
-(def default-charset (.toString StandardCharsets/UTF_8))
-
-(defn ->bytes
-  "Ensure data is bytes"
-  ^bytes
-  ([data]
-   (->bytes data default-charset))
-  ([data ^String encoding]
-   {:pre [(or (bytes? data) (string? data))
-          (Charset/isSupported encoding)]}
-   (cond
-     (bytes? data) data
-     (string? data) (.getBytes ^String data encoding))))
-
-(defn bytes->str
-  ^String
-  ([^bytes d]
-   (bytes->str d default-charset))
-  ([^bytes d ^String charset]
-   (String. d charset)))
 
 ;; DECODING
 
@@ -49,14 +29,32 @@
      (bytes? base64) (Base64$Decoder/.decode (opts->decoder url-safe?) ^bytes base64)
      (string? base64) (Base64$Decoder/.decode (opts->decoder url-safe?) ^String base64))))
 
+(defn safe-decode
+  "Decodes string or bytes - if input is not valid, returns nil. Same args as `decode`"
+  [base64 & opts]
+  (try
+    (decode base64 opts)
+    (catch java.lang.IllegalArgumentException _
+      nil)))
+
 (defn decode->str
   "Decode from bytes or string to string"
   (^String [base64]
-   (decode->str base64 {:encoding default-charset}))
+   (decode->str base64 {:encoding codec/default-charset}))
   (^String [base64 {:keys [url-safe? encoding]
-                    :or {encoding default-charset}}]
+                    :or {encoding codec/default-charset}}]
    {:pre [(Charset/isSupported encoding)]}
-   (bytes->str (decode base64 {:url-safe? url-safe?}) encoding)))
+   (codec/bytes->str (decode base64 {:url-safe? url-safe?}) encoding)))
+
+(defn safe-decode->str
+  "Decodes bytes or string - if input is not valid, returns nil. Same args as `decode->str`"
+  ([base64]
+   (safe-decode->str base64 {}))
+  ([base64 opts]
+   (try
+     (decode->str base64 opts)
+     (catch java.lang.IllegalArgumentException _
+       nil))))
 
 ;; ENCODING
 
@@ -83,10 +81,10 @@
   ^bytes [data & {:keys [encoding
                          url-safe?
                          padding?]
-                  :or {encoding default-charset
+                  :or {encoding codec/default-charset
                        url-safe? false
                        padding? true}}]
-  (let [^bytes to-encode (->bytes data encoding)
+  (let [^bytes to-encode (codec/->bytes data encoding)
         encoder (opts->encoder padding? url-safe?)]
     (Base64$Encoder/.encode encoder to-encode)))
 
@@ -95,6 +93,6 @@
   (^String [data]
    (encode->str data {}))
   (^String [data {:keys [encoding]
-                  :or {encoding default-charset}
+                  :or {encoding codec/default-charset}
                   :as opts}]
-   (bytes->str (encode data opts) ^String encoding)))
+   (codec/bytes->str (encode data opts) ^String encoding)))
